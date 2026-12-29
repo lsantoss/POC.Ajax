@@ -9,7 +9,7 @@ This guide walks you through running `POC.Ajax` and its tests.
 Only requires Docker. Opens at http://localhost:5000:
 
 ```powershell
-docker run --rm -p 5000:8080 ghcr.io/lsantoss/poc-ajax
+docker run --rm --pull always -p 5000:8080 ghcr.io/lsantoss/poc-ajax
 ```
 
 ---
