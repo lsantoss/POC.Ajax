@@ -14,6 +14,20 @@ docker run --rm --pull always -p 5000:8080 ghcr.io/lsantoss/poc-ajax
 
 ---
 
+## Release file
+
+Requires the [ASP.NET Core Runtime 11](https://dotnet.microsoft.com/download/dotnet/11.0), already included in the .NET 11 SDK.
+
+**1.** Download `POC.Ajax-{version}.zip` from the [latest release](https://github.com/lsantoss/POC.Ajax/releases/latest) and extract it.
+
+**2.** Run in the extracted folder. Opens at http://localhost:5000:
+
+```powershell
+dotnet POC.Ajax.dll
+```
+
+---
+
 ## Source code
 
 ### Prerequisites
