@@ -1,0 +1,23 @@
+{
+  "version": "1.0",
+  "defaultProvider": "jsdelivr",
+  "libraries": [
+    {
+      "library": "bootstrap@5.3.9",
+      "destination": "wwwroot/lib/bootstrap",
+      "files": [
+        "LICENSE",
+        "dist/css/bootstrap.min.css",
+        "dist/js/bootstrap.bundle.min.js"
+      ]
+    },
+    {
+      "library": "jquery@4.1.0",
+      "destination": "wwwroot/lib/jquery",
+      "files": [
+        "LICENSE.txt",
+        "dist/jquery.min.js"
+      ]
+    }
+  ]
+}

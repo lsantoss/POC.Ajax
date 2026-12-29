@@ -1,6 +1,7 @@
 ﻿<div id="div-container-crud">
-    <partial name="~/Views/customer/_List.cshtml" />
+    <partial name="_List" />
 </div>
 
-<script src="~/js/customers/models/customer.js"></script>
-<script src="~/js/customers/index.js"></script>
+@section Scripts {
+    <script type="module" src="~/js/customers/index.js" asp-append-version="true"></script>
+}
