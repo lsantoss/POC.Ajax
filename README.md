@@ -13,77 +13,35 @@
 
 ---
 
-## Dependencies
+## About
 
-### Server
+`POC.Ajax` is a proof of concept of **Ajax with Partial Views** in ASP.NET Core MVC. The server renders the HTML of each screen, and JavaScript only replaces the content of the page with it. The data of the forms is sent as JSON.
 
-- Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation
-- Microsoft.VisualStudio.Azure.Containers.Tools.Targets
-- Microsoft.VisualStudio.Web.CodeGeneration.Design
+This is a simple alternative to a JavaScript framework: the application feels like a single page, but the screens are still ordinary Razor views.
 
-### Front-end
+The customer registration demonstrates how to:
 
-- Bootstrap
-- jQuery
+- Load a Partial View and replace only part of the page
+- Send and receive JSON
+- Display a loader during the requests and ignore repeated clicks
+- Display the messages of the server, including the validation and "not found" ones
 
-#### Updating a library
+The customers are kept in memory, so they are lost when the application stops.
 
-Change its version in `src/POC.Ajax/libman.json` and run in the same folder:
+**References:**
 
-```powershell
-dotnet tool install -g Microsoft.Web.LibraryManager.Cli
-libman restore
-```
+- Partial Views in ASP.NET Core: [Partial views](https://learn.microsoft.com/aspnet/core/mvc/views/partial)
+- Function used in the requests: [jQuery.ajax()](https://api.jquery.com/jQuery.ajax/)
+- Organization of the JavaScript code: [JavaScript modules](https://developer.mozilla.org/docs/Web/JavaScript/Guide/Modules)
 
-In Visual Studio, right-click `libman.json` and select "Restore Client-Side Libraries" instead of running the commands.
+---
 
-### Tests
+## Documentation
 
-- coverlet.collector
-- Microsoft.AspNetCore.Mvc.Testing
-- Microsoft.NET.Test.Sdk
-- Microsoft.Playwright
-- NUnit
-- NUnit.Analyzers
-- NUnit3TestAdapter
+### Getting Started
 
-## First run on a new machine
+How to run the published image or the source code, and how to run the tests: [Getting Started](docs/guides/getting-started.md)
 
-Trust the HTTPS development certificate and create the folder that Docker reads it from:
+### Dependencies
 
-```powershell
-dotnet dev-certs https --trust
-New-Item -ItemType Directory -Force "$env:APPDATA\ASP.NET\Https"
-```
-
-## Running
-
-### Source code
-
-Select one of the options in Visual Studio or VS Code:
-
-- Project: runs on the local machine
-- Docker: runs in a container and requires Docker to be running. In VS Code, it also requires the Container Tools extension (`ms-azuretools.vscode-containers`)
-
-### Published image
-
-Only requires Docker. Opens at http://localhost:5000:
-
-```powershell
-docker run --rm -p 5000:8080 ghcr.io/lsantoss/poc-ajax
-```
-
-## Testing
-
-1. Build the solution and install the browser used by the E2E tests, once per machine and again when the `Microsoft.Playwright` package is updated:
-
-    ```powershell
-    dotnet build
-    powershell -ExecutionPolicy Bypass -File test/Test.E2E/bin/Debug/net11.0/playwright.ps1 install --only-shell chromium
-    ```
-
-2. Run the unit, integration and E2E tests:
-
-    ```powershell
-    dotnet test
-    ```
+Full list of dependencies, and how to update the front-end libraries: [Dependencies](docs/guides/dependencies.md)
