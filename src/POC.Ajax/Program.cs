@@ -2,7 +2,9 @@ var builder = WebApplication.CreateBuilder(args);
 var mvcBuilder = builder.Services.AddControllersWithViews();
 
 #if DEBUG
+#pragma warning disable ASPDEPR003
 mvcBuilder.AddRazorRuntimeCompilation();
+#pragma warning restore ASPDEPR003
 #endif
 
 var app = builder.Build();
