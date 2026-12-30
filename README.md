@@ -23,6 +23,7 @@ The customer registration demonstrates how to:
 
 - Load a Partial View and replace only part of the page
 - Send and receive JSON
+- Validate a form loaded with Ajax using the rules of the view model, with all the messages in one toast
 - Display a loader during the requests and ignore repeated clicks
 - Display the messages of the server, including the validation and "not found" ones
 

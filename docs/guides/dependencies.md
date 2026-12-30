@@ -8,7 +8,6 @@ This guide lists the dependencies of `POC.Ajax` and explains how to update the f
 
 - Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation
 - Microsoft.VisualStudio.Azure.Containers.Tools.Targets
-- Microsoft.VisualStudio.Web.CodeGeneration.Design
 
 ---
 
@@ -16,6 +15,8 @@ This guide lists the dependencies of `POC.Ajax` and explains how to update the f
 
 - Bootstrap
 - jQuery
+- jQuery Validation
+- jQuery Validation Unobtrusive
 
 ### Updating a library
 
@@ -27,6 +28,8 @@ libman restore
 ```
 
 In Visual Studio, right-click `libman.json` and select "Restore Client-Side Libraries" instead of running the commands.
+
+Keep jQuery in version 3: jQuery Validation Unobtrusive 4.0.0 uses functions that were removed in jQuery 4.
 
 ---
 

@@ -23,22 +23,6 @@ internal class CustomerFormTest : BrowserTest
     }
 
     [Test]
-    [Description("Verifies that there is no customer when any of the fields is not filled in.")]
-    [TestCaseSource(typeof(CustomerFormTestCaseSource), nameof(CustomerFormTestCaseSource.ReadCustomer_MissingField_ShouldReturnNull))]
-    public async Task ReadCustomer_MissingField_ShouldReturnNull(string name, string birth, string gender)
-    {
-        //Arrange
-        await ClickAsync("Create New");
-        await FillFormAsync(name, birth, gender);
-
-        //Act
-        var result = await CallAsync("readCustomer");
-
-        //Assert
-        Assert.That(result, Is.EqualTo("null"));
-    }
-
-    [Test]
     [Description("Verifies that the id of the edit and delete forms is read as a number.")]
     [TestCaseSource(typeof(CustomerFormTestCaseSource), nameof(CustomerFormTestCaseSource.ReadCustomerId_EachForm_ShouldReturnNumber))]
     public async Task ReadCustomerId_EachForm_ShouldReturnNumber(string button)
@@ -101,15 +85,6 @@ file static class CustomerFormTestCaseSource
     [
         new object[] { "Ana", "0", """{"name":"Ana","birth":"2000-01-02T03:04","gender":0}""" },
         new object[] { "  Ana Maria  ", "2", """{"name":"Ana Maria","birth":"2000-01-02T03:04","gender":2}""" }
-    ];
-
-    public static readonly object[] ReadCustomer_MissingField_ShouldReturnNull =
-    [
-        new object[] { "", "2000-01-02T03:04", "1" },
-        new object[] { "   ", "2000-01-02T03:04", "1" },
-        new object[] { "Ana", "", "1" },
-        new object[] { "Ana", "2000-01-02T03:04", "" },
-        new object[] { "", "", "" }
     ];
 
     public static readonly object[] ReadCustomerId_EachForm_ShouldReturnNumber =

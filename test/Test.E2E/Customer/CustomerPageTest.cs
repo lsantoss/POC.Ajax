@@ -72,20 +72,115 @@ internal class CustomerPageTest : BrowserTest
     }
 
     [Test]
-    [Description("Verifies that a customer without all the fields is not added to the creation list.")]
-    public async Task Create_WithoutRequiredFields_ShouldDisplayMessage()
+    [Description("Verifies that the form without any value displays the message of each field in one toast, marks the fields, does not move the page and does not add the customer.")]
+    public async Task Create_WithoutFields_ShouldDisplayMessages()
+    {
+        //Arrange
+        string[] messages = ["The Name field is required.", "The Birth field is required.", "The Gender field is required."];
+        await ClickAsync("Create New");
+        await Expect(Page.Locator("#Name")).ToBeVisibleAsync();
+        var positions = await GetPositionsAsync();
+
+        //Act
+        await ClickAsync("Add To List");
+
+        //Assert
+        await Expect(ValidationMessages).ToHaveTextAsync(messages);
+        await Expect(InvalidFields).ToHaveCountAsync(3);
+        await Expect(Page.Locator(".field-validation-error")).ToHaveTextAsync(messages);
+        await Expect(Page.Locator("#Name")).ToBeFocusedAsync();
+        await Expect(Page.Locator("#tbody-create-list tr")).ToHaveTextAsync(["No customers added to the list"]);
+        await Expect(Button("Create")).ToBeDisabledAsync();
+        Assert.That(await GetPositionsAsync(), Is.EqualTo(positions));
+    }
+
+    [Test]
+    [Description("Verifies that an invalid value displays only the message of its field, marks only that field and does not add the customer.")]
+    [TestCaseSource(typeof(CustomerPageTestCaseSource), nameof(CustomerPageTestCaseSource.Create_InvalidField_ShouldDisplayMessage))]
+    public async Task Create_InvalidField_ShouldDisplayMessage(string name, string birth, string gender, string expectedField, string expectedMessage)
     {
         //Arrange
         await ClickAsync("Create New");
+        await FillFormAsync(name, birth, gender);
+
+        //Act
+        await ClickAsync("Add To List");
+
+        //Assert
+        await Expect(ValidationMessages).ToHaveTextAsync([expectedMessage]);
+        await Expect(InvalidFields).ToHaveCountAsync(1);
+        await Expect(Page.Locator(expectedField)).ToHaveCSSAsync("border-top-color", "rgb(220, 53, 69)");
+        await Expect(Button("Create")).ToBeDisabledAsync();
+    }
+
+    [Test]
+    [Description("Verifies that the messages of a new attempt replace the previous ones, without accumulating toasts.")]
+    public async Task Create_InvalidTwice_ShouldReplaceMessages()
+    {
+        //Arrange
+        await ClickAsync("Create New");
+        await ClickAsync("Add To List");
+        await Expect(ValidationMessages).ToHaveCountAsync(3);
         await Page.Locator("#Name").FillAsync("Ana");
 
         //Act
         await ClickAsync("Add To List");
 
         //Assert
-        await ExpectToastAsync("All fields are mandatory!");
-        await Expect(Page.Locator("#tbody-create-list tr")).ToHaveTextAsync(["No customers added to the list"]);
-        await Expect(Button("Create")).ToBeDisabledAsync();
+        await Expect(ValidationMessages).ToHaveTextAsync(["The Birth field is required.", "The Gender field is required."], new LocatorAssertionsToHaveTextOptions { Timeout = 1500 });
+    }
+
+    [Test]
+    [Description("Verifies that a field is no longer marked as invalid when it is corrected.")]
+    public async Task Create_FieldCorrected_ShouldUnmarkField()
+    {
+        //Arrange
+        await ClickAsync("Create New");
+        await ClickAsync("Add To List");
+        await Expect(InvalidFields).ToHaveCountAsync(3);
+
+        //Act
+        await FillFormAsync("Ana", "2000-01-02T03:04", Gender.Female);
+
+        //Assert
+        await Expect(InvalidFields).ToHaveCountAsync(0);
+    }
+
+    [Test]
+    [Description("Verifies that the fields cleared after a customer is added are not marked as invalid when the user goes through them.")]
+    public async Task Create_FormCleared_ShouldNotMarkEmptyFields()
+    {
+        //Arrange
+        await ClickAsync("Create New");
+        await ClickAsync("Add To List");
+        await Expect(InvalidFields).ToHaveCountAsync(3);
+        await FillFormAsync("Ana", "2000-01-02T03:04", Gender.Female);
+        await ClickAsync("Add To List");
+        await Expect(Page.Locator("#Name")).ToHaveValueAsync(string.Empty);
+
+        //Act
+        await Page.Locator("#Name").FocusAsync();
+        await Page.Locator("#Name").BlurAsync();
+
+        //Assert
+        await Expect(InvalidFields).ToHaveCountAsync(0);
+    }
+
+    [Test]
+    [Description("Verifies that the form is still validated when it is opened again.")]
+    public async Task Create_OpenedAgainWithoutFields_ShouldDisplayMessages()
+    {
+        //Arrange
+        await ClickAsync("Create New");
+        await ClickAsync("Back");
+        await ClickAsync("Create New");
+
+        //Act
+        await ClickAsync("Add To List");
+
+        //Assert
+        await Expect(ValidationMessages).ToHaveCountAsync(3);
+        await Expect(InvalidFields).ToHaveCountAsync(3);
     }
 
     [Test]
@@ -100,7 +195,7 @@ internal class CustomerPageTest : BrowserTest
         await ClickAsync("Edit");
 
         //Assert
-        await ExpectToastAsync("All fields are mandatory!");
+        await ExpectToastAsync("The Name field is required.");
         await Expect(Page.Locator("#Name")).ToBeVisibleAsync();
     }
 
@@ -118,6 +213,20 @@ internal class CustomerPageTest : BrowserTest
     }
 
     [Test]
+    [Description("Verifies that the fields that are only displayed cannot be edited.")]
+    [TestCaseSource(typeof(CustomerPageTestCaseSource), nameof(CustomerPageTestCaseSource.Form_DisplayedFields_ShouldBeDisabled))]
+    public async Task Form_DisplayedFields_ShouldBeDisabled(string button, string[] expectedFields)
+    {
+        //Act
+        await ClickAsync(button);
+        await Expect(Page.Locator("#Id")).ToHaveValueAsync("1");
+
+        //Assert
+        var fields = await Page.Locator(".form-control:disabled").EvaluateAllAsync<string[]>("fields => fields.map(x => x.id)");
+        Assert.That(fields, Is.EqualTo(expectedFields));
+    }
+
+    [Test]
     [Description("Verifies that a name with HTML is displayed as text, without being interpreted by the page.")]
     public async Task Create_NameWithHtml_ShouldDisplayAsText()
     {
@@ -132,22 +241,6 @@ internal class CustomerPageTest : BrowserTest
         //Assert
         await Expect(Page.Locator("#tbody-create-list td").First).ToHaveTextAsync(name);
         await Expect(Page.Locator("#injected")).ToHaveCountAsync(0);
-    }
-
-    [Test]
-    [Description("Verifies that a customer with a blank name is not added to the creation list.")]
-    public async Task Create_BlankName_ShouldDisplayMessage()
-    {
-        //Arrange
-        await ClickAsync("Create New");
-        await FillFormAsync("   ", "2000-01-02T03:04", Gender.Female);
-
-        //Act
-        await ClickAsync("Add To List");
-
-        //Assert
-        await ExpectToastAsync("All fields are mandatory!");
-        await Expect(Button("Create")).ToBeDisabledAsync();
     }
 
     [Test]
@@ -253,7 +346,7 @@ internal class CustomerPageTest : BrowserTest
         //Arrange
         await ClickAsync("Create New");
         await ClickAsync("Add To List");
-        await ExpectToastAsync("All fields are mandatory!");
+        await Expect(ValidationMessages).ToHaveCountAsync(3);
 
         //Act
         await ClickAsync("Close");
@@ -269,7 +362,7 @@ internal class CustomerPageTest : BrowserTest
         //Arrange
         await ClickAsync("Create New");
         await ClickAsync("Add To List");
-        await ExpectToastAsync("All fields are mandatory!");
+        await Expect(ValidationMessages).ToHaveCountAsync(3);
 
         //Act
         await Page.Locator("#toast-container .toast-body").ClickAsync();
@@ -354,7 +447,13 @@ internal class CustomerPageTest : BrowserTest
 
     private ILocator Rows => Page.Locator("#div-container-crud tbody tr");
 
+    private ILocator ValidationMessages => Page.Locator("#toast-container .toast-body > div");
+
+    private ILocator InvalidFields => Page.Locator(".form-control.input-validation-error");
+
     private Task ExpectToastAsync(string message) => Expect(Page.Locator("#toast-container .toast-body")).ToHaveTextAsync(message);
+
+    private Task<double[]> GetPositionsAsync() => Page.EvaluateAsync<double[]>("() => [...document.querySelectorAll('main .form-control, main .btn')].map(x => x.getBoundingClientRect().top + window.scrollY)");
 }
 
 //==================================================================================================================================
@@ -363,6 +462,21 @@ internal class CustomerPageTest : BrowserTest
 
 file static class CustomerPageTestCaseSource
 {
+    public static readonly object[] Create_InvalidField_ShouldDisplayMessage =
+    [
+        new object[] { "", "2000-01-02T03:04", "1", "#Name", "The Name field is required." },
+        new object[] { "   ", "2000-01-02T03:04", "1", "#Name", "The Name field is required." },
+        new object[] { "Ana", "", "1", "#Birth", "The Birth field is required." },
+        new object[] { "Ana", "2000-01-02T03:04", "", "#Gender", "The Gender field is required." }
+    ];
+
+    public static readonly object[] Form_DisplayedFields_ShouldBeDisabled =
+    [
+        new object[] { "Edit", new[] { "Id" } },
+        new object[] { "Details", new[] { "Id", "Name", "Birth", "Gender" } },
+        new object[] { "Delete", new[] { "Id", "Name", "Birth", "Gender" } }
+    ];
+
     public static readonly object[] List_SecondRow_ShouldOpenItsCustomer =
     [
         new object[] { "Edit" },

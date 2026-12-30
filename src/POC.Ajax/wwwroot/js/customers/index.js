@@ -1,5 +1,6 @@
+import { prepareForm, validateForm } from "../shared/form-validation.js";
 import { getHtml, postJson, RequestError } from "../shared/http.js";
-import { notifyError, notifyInfo, notifySuccess } from "../shared/notifications.js";
+import { notifyError, notifySuccess } from "../shared/notifications.js";
 import { addToCreateList, getCreateList, resetCreateList } from "./create-list.js";
 import { clearCustomerForm, readCustomer, readCustomerId, readGenderDescription } from "./customer-form.js";
 
@@ -43,6 +44,7 @@ async function run(button) {
 
 async function showView(url) {
     container.html(await getHtml(url));
+    prepareForm(container);
 }
 
 async function showCustomer(view, id) {
@@ -68,14 +70,10 @@ async function showCreate() {
 }
 
 function addCustomerToCreateList() {
-    const customer = readCustomer();
-
-    if (customer === null) {
-        notifyRequiredFields();
+    if (!validateForm(container))
         return;
-    }
 
-    addToCreateList(customer, readGenderDescription());
+    addToCreateList(readCustomer(), readGenderDescription());
     clearCustomerForm();
 }
 
@@ -85,22 +83,14 @@ async function createCustomers() {
 }
 
 async function editCustomer() {
-    const customer = readCustomer();
-
-    if (customer === null) {
-        notifyRequiredFields();
+    if (!validateForm(container))
         return;
-    }
 
-    notifySuccess(await postJson("/Customer/Edit", { id: readCustomerId(), ...customer }));
+    notifySuccess(await postJson("/Customer/Edit", { id: readCustomerId(), ...readCustomer() }));
     await showList();
 }
 
 async function deleteCustomer() {
     notifySuccess(await postJson("/Customer/Delete", { id: readCustomerId() }));
     await showList();
-}
-
-function notifyRequiredFields() {
-    notifyInfo("All fields are mandatory!");
 }

@@ -51,6 +51,24 @@ internal class NotificationsTest : BrowserTest
     }
 
     [Test]
+    [Description("Verifies that a list of messages is displayed in one toast, each message in its own line with its icon and with a space between them.")]
+    public async Task NotifyError_ManyMessages_ShouldDisplayInOneToast()
+    {
+        //Act
+        await Page.EvaluateAsync("async () => (await import('/js/shared/notifications.js')).notifyError(['First', 'Second'])");
+
+        //Assert
+        var messages = Toast.Locator(".toast-body > div");
+        await Expect(Toast).ToHaveCountAsync(1);
+        await Expect(messages).ToHaveTextAsync(["First", "Second"]);
+        await Expect(messages.Locator("use[href='/images/toast-icons.svg#error']")).ToHaveCountAsync(2);
+        await Expect(messages.First.Locator("use")).ToHaveCountAsync(1);
+
+        var space = await Toast.Locator(".toast-body").EvaluateAsync<double>("x => x.children[1].offsetTop - x.children[0].offsetTop - x.children[0].offsetHeight");
+        Assert.That(space, Is.GreaterThan(0));
+    }
+
+    [Test]
     [Description("Verifies that a new message is displayed below the others, and that each one is closed on its own.")]
     public async Task Notify_ManyMessages_ShouldCloseOnlyClicked()
     {

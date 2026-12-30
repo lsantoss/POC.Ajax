@@ -1,12 +1,9 @@
 export function readCustomer() {
-    const name = $("#Name").val().trim();
-    const birth = $("#Birth").val();
-    const gender = $("#Gender").val();
-
-    if (name === "" || birth === "" || gender === "")
-        return null;
-
-    return { name, birth, gender: Number(gender) };
+    return {
+        name: $("#Name").val().trim(),
+        birth: $("#Birth").val(),
+        gender: Number($("#Gender").val())
+    };
 }
 
 export function readCustomerId() {
@@ -18,5 +15,5 @@ export function readGenderDescription() {
 }
 
 export function clearCustomerForm() {
-    $("#Name, #Birth, #Gender").val("");
+    $("#Name").closest("form")[0].reset();
 }

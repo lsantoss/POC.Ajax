@@ -8,17 +8,20 @@ export function notifyInfo(message) {
     notify(message, { icon: "info", colorClass: "text-bg-info", role: "status" });
 }
 
-export function notifyError(message) {
-    notify(message, { icon: "error", colorClass: "text-bg-danger", role: "alert" });
+export function notifyError(messages) {
+    return notify(messages, { icon: "error", colorClass: "text-bg-danger", role: "alert" });
 }
 
-function notify(message, { icon, colorClass, role }) {
+function notify(messages, { icon, colorClass, role }) {
     const template = document.getElementById("toast-template");
     const toast = $(template.content.firstElementChild.cloneNode(true));
 
     toast.addClass(colorClass).attr("role", role);
     toast.find("use").attr("href", `/images/toast-icons.svg#${icon}`);
-    toast.find(".toast-body").text(message);
+
+    const line = toast.find(".toast-message").detach();
+    toast.find(".toast-body").append([messages].flat().map(message => line.clone().find("span").text(message).end()));
+
     toast[0].style.setProperty("--toast-duration", `${durationInMilliseconds}ms`);
 
     toast.find(".btn-close").toggleClass("btn-close-white", colorClass !== "text-bg-info");
@@ -31,4 +34,6 @@ function notify(message, { icon, colorClass, role }) {
     toast.on("hidden.bs.toast", () => toast.remove());
 
     instance.show();
+
+    return instance;
 }
